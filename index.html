@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify vs WooCommerce: LEGO-Style Build Manuals</title>
+
+    <!-- Open Graph for Slack previews -->
+    <meta property="og:title" content="Shopify vs WooCommerce: LEGO-Style Build Manuals">
+    <meta property="og:description" content="Interactive comparison of building a digital product store - which platform is right for you?">
+    <meta property="og:image" content="manual_images/comparison/comparison_hero_manuals.png">
+    <meta property="og:type" content="website">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #95d5b2, #74c69d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #8892b0;
+            margin-bottom: 30px;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.shopify {
+            background: #95bf47;
+            color: #1a1a2e;
+        }
+
+        .tab-btn.woocommerce {
+            background: #9b5c8f;
+            color: white;
+        }
+
+        .tab-btn.comparison {
+            background: #3d5a80;
+            color: white;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .tab-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        .tab-btn .page-count {
+            background: rgba(0,0,0,0.2);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        /* Flipbook Container */
+        .flipbook-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flipbook-container.active {
+            display: flex;
+        }
+
+        /* Book wrapper */
+        .book-wrapper {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .book {
+            position: relative;
+            width: 90vw;
+            max-width: 600px;
+            aspect-ratio: 3/4;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow:
+                0 4px 20px rgba(0,0,0,0.3),
+                0 0 0 1px rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+
+        .book.landscape {
+            aspect-ratio: 16/9;
+        }
+
+        /* Pages */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            transform: scale(0.95);
+            cursor: pointer;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        .page.prev {
+            transform: translateX(-20px) scale(0.95);
+        }
+
+        .page.next {
+            transform: translateX(20px) scale(0.95);
+        }
+
+        .page img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #fff;
+        }
+
+        /* Navigation */
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-size: 1.1rem;
+            color: #8892b0;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            max-width: 400px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #95bf47, #9b5c8f);
+            transition: width 0.3s ease;
+        }
+
+        /* Thumbnail strip */
+        .thumbnail-strip {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px;
+            max-width: 100%;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.3) transparent;
+        }
+
+        .thumbnail {
+            flex-shrink: 0;
+            width: 60px;
+            height: 80px;
+            border-radius: 4px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+
+        .thumbnail.landscape {
+            width: 100px;
+            height: 56px;
+        }
+
+        .thumbnail:hover {
+            opacity: 1;
+            transform: translateY(-4px);
+        }
+
+        .thumbnail.active {
+            border-color: #95bf47;
+            opacity: 1;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Stats card */
+        .stats-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-card h3 {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-card.shopify h3 { color: #95bf47; }
+        .stat-card.woocommerce h3 { color: #9b5c8f; }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-label { color: #8892b0; }
+        .stat-value { font-weight: 600; }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            color: #8892b0;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        kbd {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .subtitle { font-size: 1rem; }
+            .tab-btn { padding: 10px 16px; font-size: 0.9rem; }
+            .nav-btn { padding: 10px 16px; }
+            .keyboard-hint { display: none; }
+        }
+
+        /* Touch swipe indicator */
+        .swipe-hint {
+            display: none;
+            color: #8892b0;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        @media (pointer: coarse) {
+            .swipe-hint { display: block; }
+            .keyboard-hint { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Build Your Digital Store</h1>
+            <p class="subtitle">LEGO-Style Instruction Manuals: Shopify vs WooCommerce</p>
+        </header>
+
+        <nav class="tab-nav">
+            <button class="tab-btn shopify active" data-tab="shopify">
+                Shopify Manual
+                <span class="page-count">10 pages</span>
+            </button>
+            <button class="tab-btn woocommerce" data-tab="woocommerce">
+                WooCommerce Manual
+                <span class="page-count">14 pages</span>
+            </button>
+            <button class="tab-btn comparison" data-tab="comparison">
+                Comparison
+                <span class="page-count">3 images</span>
+            </button>
+        </nav>
+
+        <!-- Shopify Flipbook -->
+        <div class="flipbook-container active" id="shopify-book">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 10%"></div>
+            </div>
+
+            <div class="book-wrapper">
+                <div class="book" id="shopify-pages"></div>
+            </div>
+
+            <div class="nav-controls">
+                <button class="nav-btn prev-btn" disabled>
+                    <span>←</span> Previous
+                </button>
+                <span class="page-indicator">1 / 10</span>
+                <button class="nav-btn next-btn">
+                    Next <span>→</span>
+                </button>
+            </div>
+
+            <div class="thumbnail-strip" id="shopify-thumbs"></div>
+
+            <p class="keyboard-hint">Use <kbd>←</kbd> <kbd>→</kbd> arrow keys or click the page to flip</p>
+            <p class="swipe-hint">Swipe or tap to flip pages</p>
+        </div>
+
+        <!-- WooCommerce Flipbook -->
+        <div class="flipbook-container" id="woocommerce-book">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 7%"></div>
+            </div>
+
+            <div class="book-wrapper">
+                <div class="book" id="woocommerce-pages"></div>
+            </div>
+
+            <div class="nav-controls">
+                <button class="nav-btn prev-btn" disabled>
+                    <span>←</span> Previous
+                </button>
+                <span class="page-indicator">1 / 14</span>
+                <button class="nav-btn next-btn">
+                    Next <span>→</span>
+                </button>
+            </div>
+
+            <div class="thumbnail-strip" id="woocommerce-thumbs"></div>
+
+            <p class="keyboard-hint">Use <kbd>←</kbd> <kbd>→</kbd> arrow keys or click the page to flip</p>
+            <p class="swipe-hint">Swipe or tap to flip pages</p>
+        </div>
+
+        <!-- Comparison View -->
+        <div class="flipbook-container" id="comparison-book">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 33%"></div>
+            </div>
+
+            <div class="book-wrapper">
+                <div class="book landscape" id="comparison-pages"></div>
+            </div>
+
+            <div class="nav-controls">
+                <button class="nav-btn prev-btn" disabled>
+                    <span>←</span> Previous
+                </button>
+                <span class="page-indicator">1 / 3</span>
+                <button class="nav-btn next-btn">
+                    Next <span>→</span>
+                </button>
+            </div>
+
+            <div class="thumbnail-strip" id="comparison-thumbs"></div>
+
+            <div class="stats-comparison">
+                <div class="stat-card shopify">
+                    <h3>Shopify</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Build Time</span>
+                        <span class="stat-value">4-6 hours</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Manual Pages</span>
+                        <span class="stat-value">10 pages</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Expansion Packs</span>
+                        <span class="stat-value">1 required</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Est. Annual Cost</span>
+                        <span class="stat-value">$475/yr</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Complexity</span>
+                        <span class="stat-value">⭐⭐☆☆☆</span>
+                    </div>
+                </div>
+                <div class="stat-card woocommerce">
+                    <h3>WooCommerce</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Build Time</span>
+                        <span class="stat-value">6-10 hours</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Manual Pages</span>
+                        <span class="stat-value">14 pages</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Expansion Packs</span>
+                        <span class="stat-value">None needed</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Est. Annual Cost</span>
+                        <span class="stat-value">$200/yr</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Complexity</span>
+                        <span class="stat-value">⭐⭐⭐⭐☆</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Image data
+        const books = {
+            shopify: {
+                pages: [
+                    'manual_images/shopify/shopify_manual_01_parts.png',
+                    'manual_images/shopify/shopify_manual_02_account.png',
+                    'manual_images/shopify/shopify_manual_03_dashboard.png',
+                    'manual_images/shopify/shopify_manual_04_theme.png',
+                    'manual_images/shopify/shopify_manual_05_products.png',
+                    'manual_images/shopify/shopify_manual_06_stop_expansion.png',
+                    'manual_images/shopify/shopify_manual_07_digital_downloads.png',
+                    'manual_images/shopify/shopify_manual_08_payments.png',
+                    'manual_images/shopify/shopify_manual_09_tax_email_legal.png',
+                    'manual_images/shopify/shopify_manual_10_launch.png'
+                ],
+                currentPage: 0
+            },
+            woocommerce: {
+                pages: [
+                    'manual_images/woocommerce/woo_manual_01_parts.png',
+                    'manual_images/woocommerce/woo_manual_02_hosting.png',
+                    'manual_images/woocommerce/woo_manual_03_wordpress.png',
+                    'manual_images/woocommerce/woo_manual_04_woocommerce.png',
+                    'manual_images/woocommerce/woo_manual_05_theme.png',
+                    'manual_images/woocommerce/woo_manual_06_products.png',
+                    'manual_images/woocommerce/woo_manual_07_stripe.png',
+                    'manual_images/woocommerce/woo_manual_08_webhooks.png',
+                    'manual_images/woocommerce/woo_manual_09_taxes.png',
+                    'manual_images/woocommerce/woo_manual_10_testmode.png',
+                    'manual_images/woocommerce/woo_manual_11_email_legal.png',
+                    'manual_images/woocommerce/woo_manual_12_testing.png',
+                    'manual_images/woocommerce/woo_manual_13_golive.png',
+                    'manual_images/woocommerce/woo_manual_14_complete.png'
+                ],
+                currentPage: 0
+            },
+            comparison: {
+                pages: [
+                    'manual_images/comparison/comparison_hero_manuals.png',
+                    'manual_images/comparison/comparison_sidebyside_builds.png',
+                    'manual_images/comparison/comparison_stats_card.png'
+                ],
+                currentPage: 0
+            }
+        };
+
+        let activeBook = 'shopify';
+
+        // Initialize books
+        function initBook(bookName) {
+            const book = books[bookName];
+            const container = document.getElementById(`${bookName}-pages`);
+            const thumbContainer = document.getElementById(`${bookName}-thumbs`);
+
+            container.innerHTML = '';
+            thumbContainer.innerHTML = '';
+
+            book.pages.forEach((src, index) => {
+                // Create page
+                const page = document.createElement('div');
+                page.className = `page ${index === 0 ? 'active' : 'next'}`;
+                page.innerHTML = `<img src="${src}" alt="Page ${index + 1}" loading="lazy">`;
+                page.addEventListener('click', () => {
+                    // Click on right side = next, left side = prev
+                    goToPage(bookName, book.currentPage + 1);
+                });
+                container.appendChild(page);
+
+                // Create thumbnail
+                const thumb = document.createElement('div');
+                thumb.className = `thumbnail ${bookName === 'comparison' ? 'landscape' : ''} ${index === 0 ? 'active' : ''}`;
+                thumb.innerHTML = `<img src="${src}" alt="Page ${index + 1}" loading="lazy">`;
+                thumb.addEventListener('click', () => goToPage(bookName, index));
+                thumbContainer.appendChild(thumb);
+            });
+
+            updateControls(bookName);
+        }
+
+        function goToPage(bookName, pageIndex) {
+            const book = books[bookName];
+            const container = document.getElementById(`${bookName}-pages`);
+            const pages = container.querySelectorAll('.page');
+
+            pageIndex = Math.max(0, Math.min(pageIndex, book.pages.length - 1));
+
+            pages.forEach((page, index) => {
+                page.classList.remove('active', 'prev', 'next');
+                if (index === pageIndex) {
+                    page.classList.add('active');
+                } else if (index < pageIndex) {
+                    page.classList.add('prev');
+                } else {
+                    page.classList.add('next');
+                }
+            });
+
+            book.currentPage = pageIndex;
+            updateControls(bookName);
+        }
+
+        function updateControls(bookName) {
+            const book = books[bookName];
+            const container = document.getElementById(`${bookName}-book`);
+
+            const prevBtn = container.querySelector('.prev-btn');
+            const nextBtn = container.querySelector('.next-btn');
+            const indicator = container.querySelector('.page-indicator');
+            const progressFill = container.querySelector('.progress-fill');
+            const thumbs = container.querySelectorAll('.thumbnail');
+
+            prevBtn.disabled = book.currentPage === 0;
+            nextBtn.disabled = book.currentPage === book.pages.length - 1;
+            indicator.textContent = `${book.currentPage + 1} / ${book.pages.length}`;
+            progressFill.style.width = `${((book.currentPage + 1) / book.pages.length) * 100}%`;
+
+            thumbs.forEach((thumb, index) => {
+                thumb.classList.toggle('active', index === book.currentPage);
+            });
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                document.querySelectorAll('.flipbook-container').forEach(c => c.classList.remove('active'));
+                document.getElementById(`${tab}-book`).classList.add('active');
+
+                activeBook = tab;
+            });
+        });
+
+        // Navigation buttons
+        document.querySelectorAll('.flipbook-container').forEach(container => {
+            const bookName = container.id.replace('-book', '');
+
+            container.querySelector('.prev-btn').addEventListener('click', () => {
+                goToPage(bookName, books[bookName].currentPage - 1);
+            });
+
+            container.querySelector('.next-btn').addEventListener('click', () => {
+                goToPage(bookName, books[bookName].currentPage + 1);
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                goToPage(activeBook, books[activeBook].currentPage - 1);
+            } else if (e.key === 'ArrowRight') {
+                goToPage(activeBook, books[activeBook].currentPage + 1);
+            }
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.querySelectorAll('.book-wrapper').forEach(wrapper => {
+            wrapper.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            wrapper.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, { passive: true });
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next page
+                    goToPage(activeBook, books[activeBook].currentPage + 1);
+                } else {
+                    // Swipe right - previous page
+                    goToPage(activeBook, books[activeBook].currentPage - 1);
+                }
+            }
+        }
+
+        // Initialize all books
+        initBook('shopify');
+        initBook('woocommerce');
+        initBook('comparison');
+    </script>
+</body>
+</html>
